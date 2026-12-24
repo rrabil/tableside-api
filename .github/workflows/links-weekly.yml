@@ -1,0 +1,17 @@
+# Thin caller: the link check lives in the kit's reusable workflow, so a fix
+# in the kit reaches this repo without a copy. It reads the live address from
+# sample.meta.yml and the link settings from lychee.toml. A broken link opens
+# one issue with the label "broken-link".
+name: Links (weekly)
+
+on:
+  schedule:
+    - cron: "0 12 * * 1" # Mondays
+  workflow_dispatch:
+
+jobs:
+  links-weekly:
+    uses: rrabil/docs-that-work-kit/.github/workflows/links-weekly.yml@main
+    permissions:
+      contents: read
+      issues: write
