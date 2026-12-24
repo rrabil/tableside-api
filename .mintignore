@@ -5,3 +5,11 @@
 # Draft content
 drafts/
 *.draft.mdx
+
+# Files for AI agents and maintainers, not for readers
+AGENTS.md
+CLAUDE.md
+checks/
+sample.meta.yml
+release-notes.yml
+lychee.toml

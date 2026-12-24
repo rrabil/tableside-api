@@ -1,0 +1,42 @@
+# Facts about this sample. The sample owns them; the portfolio keeps a
+# read-only copy. Scores and grades never go here (they belong to the
+# dashboard). The kit's schema check (checks/schema) validates this file.
+# Fields marked TODO-PLACEHOLDER need a real value before status: published.
+schema_version: 1
+
+id: tableside-api
+title: "Tableside API"
+description: "Sample documentation for the Tableside API, a collection of endpoints for building a restaurant ordering and management app."
+
+practice: Technical Communication
+type: API documentation
+years: "2026"
+role: API technical writer
+audience: Developers who build restaurant ordering and management apps
+
+# Organization, tool, and skill tags. The portfolio's tags.yml holds the
+# allowed values and checks them when it copies this file in.
+tags:
+  - mintlify
+  - docs-as-code
+
+links:
+  live: https://oracle-a09ec76d.mintlify.app
+  repo: https://github.com/rrabil/tableside-api
+
+generator: mintlify
+origin: repo
+status: draft
+updated: 2026-12-24
+ai_disclosure: The author wrote most of the content. AI assisted with some of the drafts and with reviewing content.
+
+llms_txt_url: https://oracle-a09ec76d.mintlify.app/llms.txt
+# Mintlify makes the Markdown pages. The homepage is the one exception to
+# the pattern: its Markdown page is /index.md.
+twin_url_pattern: "{page}.md"
+# Main pages, in menu order. Paths are relative to the site root.
+top_pages:
+  - /
+  - /quickstart
+  - /api-flows/patron
+  - /api-flows/staff
