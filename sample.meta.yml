@@ -8,10 +8,10 @@ id: tableside-api
 title: "Tableside API"
 description: "Sample documentation for the Tableside API, a collection of endpoints for building a restaurant ordering and management app."
 
-practice: TODO-PLACEHOLDER-PRACTICE
+practice: Technical Communication
 type: API documentation
 years: "2026"
-role: TODO-PLACEHOLDER-ROLE
+role: API technical writer
 audience: Developers who build restaurant ordering and management apps
 
 # Organization, tool, and skill tags. The portfolio's tags.yml holds the
@@ -28,7 +28,7 @@ generator: mintlify
 origin: repo
 status: draft
 updated: 2026-12-24
-ai_disclosure: TODO-PLACEHOLDER-AI-DISCLOSURE
+ai_disclosure: The author wrote most of the content. AI assisted with some of the drafts and with reviewing content.
 
 llms_txt_url: https://oracle-a09ec76d.mintlify.app/llms.txt
 # Mintlify makes the Markdown pages. The homepage is the one exception to
