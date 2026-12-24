@@ -1,0 +1,1872 @@
+openapi: 3.0.3
+info:
+  title: Point of Service (POS) API
+  version: '1.0'
+  description: An API to manage restaurant orders, dishes, ingredients, and users.
+  contact:
+    name: Course Discord server
+    url: https://discord.gg/dPsnz5u9
+    email: mark.wentowski@docsgeek.io
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+servers:
+  - url: '{gh-codespaces-server-url}/'
+    description: A GitHub Codespaces online development environment.
+    variables:
+      gh-codespaces-server-url:
+        default: https://glowing-barnacle-g5v7gv99wqhp7wj-80.app.github.dev
+        description: The URL of the GitHub Codespaces online development environment.
+  - url: http://localhost:80/
+    description: Local server running on the user's own computer.
+tags:
+  - name: Orders
+    description: Create, retrieve, update, and delete orders.
+  - name: Dishes
+    description: Create, retrieve, update, and delete dishes.
+  - name: Ingredients
+    description: Create and manage ingredients.
+  - name: Users
+    description: Create and manage user accounts.
+  - name: Auth
+    description: Obtain and refresh access tokens.
+paths:
+  /orders:
+    post:
+      summary: Create an order
+      operationId: postOrder
+      description: |
+        Customers and restaurant staff use this operation to place an order for one or more dishes.
+        
+        You must add one or more dishes to the order using the `dish_ids` array.
+        
+        Use the returned order `id` to retrieve, update, or delete an order.
+        
+      tags:
+        - Orders
+      security:
+        - AccessToken: []
+      responses:
+        '201':
+          description: |
+            Resource created successfully. The response body contains the newly created resource.
+            
+            - The `status` is set to `Received`. Restaurant staff update it as the order progresses.
+            - The default `priority` is `3` out of `5` (medium). Restaurant staff can adjust it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          headers:
+            Location:
+              schema:
+                type: string
+              description: The URL of the newly created order.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to create the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL. For example, the dish does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict. The server understands the request but cannot complete it because it conflicts with the target resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        $ref: '#/components/requestBodies/CreateOrderRequest'
+    get:
+      summary: Retrieve a list of orders
+      description: |
+        Restaurant staff use this operation to retrieve a list of orders.
+        
+        The response body includes a `results` array of orders and a `total_results` count. Each order includes an order `id`, `dish_ids`, customer name, table number, priority, and  status.
+      operationId: getOrderList
+      tags:
+        - Orders
+      parameters:
+        - name: sort
+          in: query
+          description: The resource property by which the results should be sorted. If you include a `sort` value, you must include an `order` value.
+          schema:
+            type: string
+          example: priority
+        - name: order
+          in: query
+          description: The order in which to list the results. Use `asc` for ascending order or `desc` for descending order. If you include an `order` value, you must include a `sort` value.
+          schema:
+            type: string
+          example: asc
+        - name: fields
+          in: query
+          description: The resource properties from the dataset to include in the list of results. Properties must be separated by the `|` character.
+          schema:
+            type: string
+          example: table_number|status|priority
+        - name: filter
+          in: query
+          description: Selection filters used to display results that match the provided criteria. Each filter uses the format `property.operator~value`. Separate filters with the `|` delimiter. Supported operators include `eq`, `lt`, `lte`, `gt`, and `gte`.
+          schema:
+            type: string
+            example: table_number.lt~5|status.eq~On the Way
+        - name: limit
+          in: query
+          description: A pagination parameter that defines the maximum number of results to display at a time in the response. The maximum that can be displayed is 30.
+          schema:
+            type: integer
+            maximum: 30
+          example: 10
+        - name: offset
+          in: query
+          description: The number of results to skip before returning results. For example, an `offset` of `0` returns results starting at the first result.
+          schema:
+            type: integer
+            example: 0
+      responses:
+        '200':
+          description: The request was successful. The response contains the requested resource.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+                  total_results:
+                    type: integer
+                    example: 20
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /orders/{id}:
+    get:
+      summary: Retrieve an order's details by ID
+      description: |
+        Restaurant staff use this operation to check an order's details and track its status.
+        
+        Use the `fields` parameter to limit the resource properties that are returned. For example, enter `table_number|status|priority` to only return those properties for the order.
+
+      operationId: getOrder
+      tags:
+        - Orders
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 66294b2a4475a41f3e709bcc
+          description: The ID of the order you want to retrieve. The ID is an alphanumeric string.
+        - name: fields
+          in: query
+          description: The resource properties from the dataset to include in the list of results. Properties must be separated by the `|` character.
+          schema:
+            type: string
+          example: table_number|status|priority
+      responses:
+        '200':
+          description: The request was successful. The response contains the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      summary: Update an order
+      description: |
+        Restaurant staff use this operation to update the information about an order.
+        
+        For example, you may want to update the dishes, priority, or status of the order. You can also add special requests.
+
+      operationId: putOrder
+      tags:
+        - Orders
+      security:
+        - AccessToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 66294b2a4475a41f3e709bcd
+          description: The ID of the order you want to update. The ID is an alphanumeric string.
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateOrderRequest'
+      responses:
+        '200':
+          description: The request was successful. The response contains the updated resource.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+                  total_results:
+                    type: integer
+                    example: 1
+        '204':
+          description: The request was successful. The response doesn't contain a body.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict. The server understands the request but cannot complete it because it conflicts with the target resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      summary: Delete an order
+      description: |
+        Restaurant staff use this operation to delete an order.
+      operationId: deleteOrder
+      tags:
+        - Orders
+      security:
+        - AccessToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 66294b2a4475a41f3e709bca
+          description: The ID of the order you want to delete. The ID is an alphanumeric string.
+      responses:
+        '204':
+          description: The request was successful. The response doesn't contain a body.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /orders/{id}/dishes:
+    get:
+      summary: Retrieve a list of dishes in an order
+      description: |
+        Restaurant staff use this operation to check the dishes in an order. The response includes an array of dishes. Each dish includes its `id`, `ingredients`, and whether each ingredient is essential.
+      operationId: getOrderDishes
+      tags:
+        - Orders
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 66294b2a4475a41f3e709bcb
+          description: The ID of the order. The ID is an alphanumeric string.
+        - name: sort
+          in: query
+          description: The resource property by which the results should be sorted. If you include a `sort` value, you must include an `order` value.
+          schema:
+            type: string
+          example: station
+        - name: order
+          in: query
+          description: The order in which to list the results. Use `asc` for ascending order or `desc` for descending order. If you include an `order` value, you must include a `sort` value.
+          schema:
+            type: string
+          example: asc
+        - name: fields
+          in: query
+          description: The resource properties from the dataset to include in the list of results. Properties must be separated by the `|` character.
+          schema:
+            type: string
+          example: name|station|ingredients
+        - name: filter
+          in: query
+          description: Selection filters used to display results that match the provided criteria. Each filter uses the format `property.operator~value`. Separate filters with the `|` delimiter. Supported operators include `eq`, `lt`, `lte`, `gt`, and `gte`.
+          schema:
+            type: string
+            example: created_at.gt~2024-05-07|station.eq~hot
+        - name: limit
+          in: query
+          description: A pagination parameter that defines the maximum number of results to display at a time in the response. The maximum that can be displayed is 30.
+          schema:
+            type: integer
+            maximum: 30
+          example: 10
+        - name: offset
+          in: query
+          description: The number of results to skip before returning results. For example, an `offset` of `0` returns results starting at the first result.
+          schema:
+            type: integer
+            example: 0
+      responses:
+        '200':
+          description: The request was successful. The response contains the requested resource.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Dish'
+                  total_results:
+                    type: integer
+                    example: 1
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /dishes:
+    post:
+      summary: Create a dish
+      tags:
+        - Dishes
+      operationId: postDishes
+      security:
+        - AccessToken: []
+      description: |
+        Managers use this operation to create new dishes. 
+        
+        You must add one or more ingredients to the dish using the ingredient `id`, and you must indicate whether a given ingredient is essential.
+        
+        Use the returned `id` to add the dish to an order.
+        
+      requestBody:
+        $ref: '#/components/requestBodies/CreateDishRequest'
+      responses:
+        '201':
+          description: Resource created successfully. The response body includes the newly created resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dish'
+          headers:
+            Location:
+              schema:
+                type: string
+              description: The URL of the newly created resource.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict. The server understands the request but cannot complete it because it conflicts with the target resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    get:
+      summary: Retrieve a list of dishes
+      description: |
+        Customers use this operation to retrieve a list of available dishes. 
+        
+        The response body includes an array of dishes. Each dish object includes a dish `id`, an array of the dish's ingredients, and other details about the dish such as name and price.
+        
+        Use the returned dish `id` to add a dish to an order. 
+        
+      operationId: getDishList
+      tags:
+        - Dishes
+      parameters:
+        - name: sort
+          in: query
+          description: The resource property by which the results should be sorted. If you include a `sort` value, you must include an `order` value.
+          schema:
+            type: string
+          example: name
+        - name: order
+          in: query
+          description: The order in which to list the results. Use `asc` for ascending order or `desc` for descending order. If you include an `order` value, you must include a `sort` value.
+          schema:
+            type: string
+          example: asc
+        - name: fields
+          in: query
+          description: The resource properties from the dataset to include in the list of results. Properties must be separated by the `|` character.
+          schema:
+            type: string
+          example: name|ingredients|station
+        - name: filter
+          in: query
+          description: Selection filters used to display results that match the provided criteria. Each filter uses the format `property.operator~value`. Separate filters with the `|` delimiter. Supported operators include `eq`, `lt`, `lte`, `gt`, and `gte`.
+          schema:
+            type: string
+            example: created_at.gt~2024-05-07|price.lte~19.99
+        - name: limit
+          in: query
+          description: A pagination parameter that defines the maximum number of results to display at a time in the response. The maximum that can be displayed is 30.
+          schema:
+            type: integer
+            maximum: 30
+          example: 10
+        - name: offset
+          in: query
+          description: The number of results to skip before returning results. For example, an `offset` of `0` returns results starting at the first result.
+          schema:
+            type: integer
+            example: 0
+      responses:
+        '200':
+          description: The request was successful. The response contains the requested resource.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Dish'
+                  total_results:
+                    type: integer
+                    example: 20
+                    description: The number of dishes matching the request.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /dishes/{id}:
+    get:
+      summary: Retrieve a dish's details by ID
+      description: |
+        Managers and restaurant staff use this operation to look up what is in a dish, including what ingredients are essential.
+        
+        Use the `fields` parameter to limit the resource properties that are returned. For example, enter `name|price|station|ingredients` to only return those properties for the dish.
+
+      operationId: getDish
+      tags:
+        - Dishes
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+          example: 66294b2a4475a41f3e709bd1
+          description: The ID of the dish you want to retrieve. The ID is an alphanumeric string.
+        - name: fields
+          in: query
+          description: The resource properties from the dataset to include in the list of results. Properties must be separated by the `|` character.
+          schema:
+            type: string
+          example: name|price|station|ingredients
+      responses:
+        '200':
+          description: The request was successful. The response contains the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dish'
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      summary: Update a dish
+      operationId: putDish
+      tags:
+        - Dishes
+      security:
+        - AccessToken: []
+      description: |
+        Managers use this operation to update the information about a dish. 
+        
+        For example, you may want to update the name, price, or preparation time of the dish. Or, you may want to update the `is_essential` value of an ingredient in the dish. 
+        
+        If an ingredient is marked as `"is_essential": true`, but the `"in_stock_qty"` is `0`, then the dish will be missing an ingredient and will not be available to order. 
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 66294b2a4475a41f3e709bce
+          description: The ID of the dish you want to update. The ID is an alphanumeric string.
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateDishRequest'
+      responses:
+        '200':
+          description: The request was successful. The response contains the updated resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dish'
+          headers:
+            Location:
+              schema:
+                type: string
+              description: The URL of the updated dish.
+        '204':
+          description: The request was successful. The response doesn't contain a body.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict. The server understands the request but cannot complete it because it conflicts with the target resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      summary: Delete a dish
+      description: Managers use this operation to remove a dish from the menu. 
+      operationId: deleteDish
+      tags:
+        - Dishes
+      security:
+        - AccessToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 66294b2a4475a41f3e709bd0
+          description: The ID of the dish you want to remove. The ID is an alphanumeric string.
+      responses:
+        '204':
+          description: The request was successful. The response doesn't contain a body.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to delete the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /dishes/{id}/ingredients:
+    get:
+      summary: Retrieve a list of ingredients for a dish
+      description: | 
+        Managers and restaurant staff use this operation to retrieve a list of a dish's ingredients. 
+        
+        Use this operation to check the quantity of each ingredient and whether any new ingredients need to be ordered. 
+      operationId: getDishIngredients
+      tags:
+        - Dishes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 66294b2a4475a41f3e709bd2
+          description: The ID of the dish. The ID is an alphanumeric string.
+        - name: sort
+          in: query
+          description: The resource property by which the results should be sorted. If you include a `sort` value, you must include an `order` value.
+          schema:
+            type: string
+          example: name
+        - name: order
+          in: query
+          description: The order in which to list the results. Use `asc` for ascending order or `desc` for descending order. If you include an `order` value, you must include a `sort` value.
+          schema:
+            type: string
+          example: asc
+        - name: fields
+          in: query
+          description: The resource properties from the dataset to include in the list of results. Properties must be separated by the `|` character.
+          schema:
+            type: string
+          example: name|in_stock_qty
+        - name: filter
+          in: query
+          description: Selection filters used to display results that match the provided criteria. Each filter uses the format `property.operator~value`. Separate filters with the `|` delimiter. Supported operators include `eq`, `lt`, `lte`, `gt`, and `gte`.
+          schema:
+            type: string
+            example: created_at.gt~2024-05-07|in_stock_qty.gt~3
+        - name: limit
+          in: query
+          description: A pagination parameter that defines the maximum number of results to display at a time in the response. The maximum that can be displayed is 30.
+          schema:
+            type: integer
+            maximum: 30
+          example: 10
+        - name: offset
+          in: query
+          description: The number of results to skip before returning results. For example, an `offset` of `0` returns results starting at the first result.
+          schema:
+            type: integer
+            example: 0
+      responses:
+        '200':
+          description: The request was successful. The response contains the requested resource.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Ingredient'
+                  total_results:
+                    type: integer
+                    example: 1
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /ingredients:
+    post:
+      summary: Create a new ingredient for a dish
+      description: |
+        Managers use this operation to add an ingredient to inventory. 
+        
+        If `in_stock_qty` is zero or less, dishes that use the ingredient are hidden from the menu.
+        
+        Use the returned `id` to add the ingredient to a dish.
+      operationId: postIngredient
+      tags:
+        - Ingredients
+      security:
+        - AccessToken: []
+      requestBody:
+        $ref: '#/components/requestBodies/CreateIngredientRequest'
+      responses:
+        '201':
+          description: Resource created successfully. The response body contains the newly created resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ingredient'
+          headers:
+            Location:
+              schema:
+                type: string
+              description: The URL of the new ingredient.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '409':
+          description: Conflict. The server understands the request but cannot complete it because it conflicts with the target resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    get:
+      summary: Retrieve a list of ingredients
+      description: |
+        Managers use this operation to get a list of ingredients that meet certain search criteria. For example, managers might want to search for any ingredients that are out of stock, or see if any ingredient details (such as the price) need to be updated.
+        
+        Use the `fields` parameter to specify what information to include in the response, and the `filter` parameter to control the in-stock quantity to search for.
+        
+        Use the returned `id` to update information about the ingredient.
+      
+      operationId: getIngredientList
+      tags:
+        - Ingredients
+      parameters:
+        - name: sort
+          in: query
+          description: The resource property by which the results should be sorted. If you include a `sort` value, you must include an `order` value.
+          schema:
+            type: string
+          example: name
+        - name: order
+          in: query
+          description: The order in which to list the results. Use `asc` for ascending order or `desc` for descending order. If you include an `order` value, you must include a `sort` value.
+          schema:
+            type: string
+          example: asc
+        - name: fields
+          in: query
+          description: The resource properties from the dataset to include in the list of results. Properties must be separated by the `|` character.
+          schema:
+            type: string
+          example: name|in_stock_qty
+        - name: filter
+          in: query
+          description: Selection filters used to display results that match the provided criteria. Each filter uses the format `property.operator~value`. Separate filters with the `|` delimiter. Supported operators include `eq`, `lt`, `lte`, `gt`, and `gte`.
+          schema:
+            type: string
+            example: created_at.gt~2024-05-07|in_stock_qty.lt~5
+        - name: limit
+          in: query
+          description: A pagination parameter that defines the maximum number of results to display at a time in the response. The maximum that can be displayed is 30.
+          schema:
+            type: integer
+            maximum: 30
+          example: 10
+        - name: offset
+          in: query
+          description: The number of results to skip before returning results. For example, an `offset` of `0` returns results starting at the first result.
+          schema:
+            type: integer
+            example: 0
+      responses:
+        '200':
+          description: The request was successful. The response contains the requested resource.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Ingredient'
+                  total_results:
+                    type: integer
+                    example: 1
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /ingredients/{id}:
+    get:
+      summary: Retrieve an ingredient's details by ID
+      description: |
+        Managers use this operation to look up ingredients and see if they're in stock.
+        
+        Use the `fields` paramter to limit the fields what is returned. For example, enter `in_stock_qty|name` in the `fields` parameter to only return those fields for the ingredient.
+        
+      operationId: getIngredient
+      tags:
+        - Ingredients
+      parameters:
+        - name: id
+          in: path
+          schema:
+            type: string
+          required: true
+          example: 614d706b67c122001f35cc47
+          description: The ID of the ingredient. The ID is an alphanumeric string.
+        - name: fields
+          in: query
+          description: The resource properties from the dataset to include in the list of results. Properties must be separated by the `|` character.
+          schema:
+            type: string
+          example: in_stock_qty|name
+      responses:
+        '200':
+          description: The request was successful. The response contains the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ingredient'
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      summary: Update an ingredient's details
+      description: |
+        Managers use this operation to change information about an ingredient. 
+        
+        For example, you may want to update the ingredient price, name, or in-stock quantity.
+        
+        
+      operationId: putIngredient
+      tags:
+        - Ingredients
+      security:
+        - AccessToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 617d2e09ec42e0001f41bf84
+          description: The ID of the ingredient. The ID is an alphanumeric string.
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateIngredientRequest'
+      responses:
+        '200':
+          description: The request was successful. The response contains the updated resource.
+        '204':
+          description: The request was successful. The response doesn't contain a body.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict. The server understands the request but cannot complete it because it conflicts with the target resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      summary: Delete an ingredient
+      description: |
+        Managers use this operation to delete an ingredient from the menu.
+      operationId: deleteIngredient
+      tags:
+        - Ingredients
+      security:
+        - AccessToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 61c8c34bb02368001f8f0812
+          description: The ID of the ingredient. The ID is an alphanumeric string.
+      responses:
+        '204':
+          description: The request was successful. The response doesn't contain a body.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /users:
+    post:
+      summary: Create a user account
+      description: |
+        Users use this operation to create a new user account, including for managers. No login required. The request must include a valid email, a username, a role, and a password.
+      operationId: postUser
+      tags:
+        - Users
+      requestBody:
+        $ref: '#/components/requestBodies/CreateUserRequest'
+      responses:
+        '201':
+          description: Request successful. User account created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          headers:
+            Location:
+              schema:
+                type: string
+              description: The URL of the new user account.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '409':
+          description: Conflict. The server understands the request but cannot complete it because it conflicts with the target resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security: []
+    get:
+      summary: Retrieve a list of users
+      description: |
+        Managers use this operation to retrieve a list of users. 
+      operationId: getAllUsers
+      tags:
+        - Users
+      parameters:
+        - name: sort
+          in: query
+          description: The resource property by which the results should be sorted. If you include a `sort` value, you must include an `order` value.
+          schema:
+            type: string
+          example: user_name
+        - name: order
+          in: query
+          description: The order in which to list the results. Use `asc` for ascending order or `desc` for descending order. If you include an `order` value, you must include a `sort` value.
+          schema:
+            type: string
+          example: asc
+        - name: fields
+          in: query
+          description: The resource properties from the dataset to include in the list of results. Properties must be separated by the `|` character.
+          schema:
+            type: string
+          example: user_name|email|role
+        - name: filter
+          in: query
+          description: Selection filters used to display results that match the provided criteria. Each filter uses the format `property.operator~value`. Separate filters with the `|` delimiter. Supported operators include `eq`, `lt`, `lte`, `gt`, and `gte`.
+          schema:
+            type: string
+            example: created_at.gt~2024-05-07|user_name.eq~apiuser01
+        - name: limit
+          in: query
+          description: A pagination parameter that defines the maximum number of results to display at a time in the response. The maximum that can be displayed is 30.
+          schema:
+            type: integer
+            maximum: 30
+          example: 10
+        - name: offset
+          in: query
+          description: The number of results to skip before returning results. For example, an `offset` of `0` returns results starting at the first result.
+          schema:
+            type: integer
+            example: 0
+      responses:
+        '200':
+          description: The request was successful. The response contains the requested resource.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+                  total_results:
+                    type: integer
+                    example: 20
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /users/{id}:
+    get:
+      summary: Retrieve a user's details
+      description: |
+        Managers use this operation to retrieve details about a user. An valid user `id` must be provided.
+      operationId: getUser
+      tags:
+        - Users
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 66294b2a4475a41f3e709bc9
+          description: The user ID. The ID is an alphanumeric string.
+        - name: fields
+          in: query
+          description: The resource properties from the dataset to include in the list of results. Properties must be separated by the `|` character.
+          schema:
+            type: string
+          example: user_name|role
+      responses:
+        '200':
+          description: The request was successful. The response contains the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      summary: Update a user
+      description: This operation is used by managers and customers to update their user account information.
+      operationId: putUser
+      tags:
+        - Users
+      security:
+        - AccessToken: []
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateUserRequest'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 66294b2a4475a41f3e709bc9
+          description: The user ID. The `id` is an alphanumeric string.
+      responses:
+        '200':
+          description: The request was successful. The response contains the updated resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          headers:
+            Location:
+              schema:
+                type: string
+              description: The URL of the updated user.
+        '204':
+          description: The request was successful. The response doesn't contain a body.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict. The server understands the request but cannot complete it because it conflicts with the target resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      summary: Delete a user
+      description: Managers use this operation to delete user accounts.
+      operationId: deleteUser
+      tags:
+        - Users
+      security:
+        - AccessToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 66294b2a4475a41f3e709bca
+          description: The `id` of the user. This is an alphanumeric string.
+      responses:
+        '204':
+          description: The request was successful. The response doesn't contain a body.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /auth/token:
+    post:
+      summary: Authenticate the user and obtain an access token
+      description: |
+
+        This operation exchanges the user's username and password directly for an access token. 
+        
+        The client ID and client secret are used for client authentication (basic). Certain endpoints require the access token in the Authorization header to perform admin functions like creating menus. 
+        
+        If an existing access token is associated with the user, it will be invalidated before a new one is generated.
+
+      operationId: postAuthLogin
+      tags:
+        - Auth
+      security:
+        - BasicAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/CreateTokenRequest'
+      responses:
+        '201':
+          description: Resource created successfully. The response body contains the newly created resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Auth'
+          headers:
+            Location:
+              schema:
+                type: string
+              description: The URL of the new session.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '409':
+          description: Conflict. The server understands the request but cannot complete it because it conflicts with the target resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /auth/refresh-token:
+    post:
+      summary: Refresh access token
+      description: |
+        Client applications use this operation to get a new access token without asking the user to sign in again.
+        
+        Use the returned `access_token` to run operations that require a login.
+      operationId: postAuthRefreshToken
+      tags:
+        - Auth
+      requestBody:
+        description: The refresh token to exchange for a new access token.
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                refresh_token:
+                  $ref: '#/components/schemas/RefreshToken'
+      responses:
+        '200':
+          description: The request was successful. The response contains a new access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Auth'
+          headers:
+            Location:
+              schema:
+                type: string
+              description: The URL of the refreshed session.
+        '400':
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+        '401':
+          description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
+        '403':
+          description: Forbidden. You are not authorized to access the requested resource.
+        '404':
+          description: Resource not found. The web server was reached but it cannot find the requested resource at the given URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Internal server error. The server encountered an unexpected problem and cannot fulfill your request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+components:
+  requestBodies:
+    CreateDishRequest:
+      description: Details of the new dish, including at least one ingredient.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                example: Risotto alla Milanese
+                description: Allows the user to provide the name of the dish. All fields are required.
+              description:
+                $ref: '#/components/schemas/Description'
+              category:
+                $ref: '#/components/schemas/Category'
+              image_name:
+                $ref: '#/components/schemas/ImageName'
+              ingredients:
+                $ref: '#/components/schemas/Ingredients'
+              preparation_time:
+                $ref: '#/components/schemas/PreparationTime'
+              price:
+                $ref: '#/components/schemas/Price'
+              station:
+                $ref: '#/components/schemas/Station'
+            required:
+              - category
+              - description
+              - image_name
+              - ingredients
+              - preparation_time
+              - name
+              - price
+              - station
+    UpdateDishRequest:
+      description: Details of the dish you want to update.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                example: Risotto alla Milanese
+                description: Allows the user to provide the updated name of the dish.
+              description:
+                $ref: '#/components/schemas/Description'
+              category:
+                $ref: '#/components/schemas/Category'
+              image_name:
+                $ref: '#/components/schemas/ImageName'
+              ingredients:
+                $ref: '#/components/schemas/Ingredients'
+              preparation_time:
+                $ref: '#/components/schemas/PreparationTime'
+              price:
+                $ref: '#/components/schemas/Price'
+              station:
+                $ref: '#/components/schemas/Station'
+    CreateIngredientRequest:
+      description: Details of the ingredient you want to create.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                example: Carrot
+                description: Allows the user to provide the name of the ingredient.
+              in_stock_qty:
+                $ref: '#/components/schemas/InStockQty'
+              price:
+                $ref: '#/components/schemas/Price'
+            required:
+              - name
+              - in_stock_qty
+              - price
+    UpdateIngredientRequest:
+      description: Details of the ingredient you want to update.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                example: Carrot
+                description: Allows the user to provide the new name of the ingredient.
+              in_stock_qty:
+                $ref: '#/components/schemas/InStockQty'
+              price:
+                $ref: '#/components/schemas/Price'
+    CreateOrderRequest:
+      description: Details of the order you want to create.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                pattern: ^[^\s]*$
+                example: John
+                description: The customer's name.
+              table_number:
+                $ref: '#/components/schemas/TableNumber'
+              dish_ids:
+                $ref: '#/components/schemas/DishIds'
+              special_requests:
+                $ref: '#/components/schemas/SpecialRequests'
+              scheduled_at:
+                $ref: '#/components/schemas/ScheduledAt'
+            required:
+              - dish_ids
+              - name
+          examples:
+            Order - Unscheduled:
+              value:
+                name: Ben
+                table_number: 18
+                dish_ids:
+                  - 692a4a34a46ecf001f35ac6f
+                  - 6a4a857c022eb7001f9b8972
+                  - 6b7c2441a0db43001f9bf377
+                special_requests: No peanuts.
+                scheduled at: null
+            Order - Scheduled:
+              value:
+                name: Ben
+                table_number: 18
+                dish_ids:
+                  - 692a4a34a46ecf001f35ac6f
+                  - 6a4a857c022eb7001f9b8972
+                  - 6b7c2441a0db43001f9bf377
+                scheduled_at: '2024-08-26T09:03:18.865Z'
+    UpdateOrderRequest:
+      description: Details of the order you want to update.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              dish_ids:
+                $ref: '#/components/schemas/DishIds'
+              priority:
+                $ref: '#/components/schemas/Priority'
+              status:
+                $ref: '#/components/schemas/Status'
+    CreateTokenRequest:
+      description:  Provides the user's sign-in details to request an access token.
+      required: true
+      content:
+        application/json:
+          schema:
+            properties:
+              grant_type:
+                type: string
+                description: The method used to get an access token. 
+                example: password
+              user_name:
+                $ref: '#/components/schemas/UserName'
+              password:
+                $ref: '#/components/schemas/Password'
+            required:
+              - grant_type
+              - user_name
+              - password
+    CreateUserRequest:
+      description: Details of the user you want to create.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              email:
+                $ref: '#/components/schemas/Email'
+              password:
+                $ref: '#/components/schemas/Password'
+              role:
+                $ref: '#/components/schemas/Role'
+              user_name:
+                $ref: '#/components/schemas/UserName'
+            required:
+              - email
+              - password
+              - role
+              - user_name
+    UpdateUserRequest:
+      description: Details of the user you want to update.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              email:
+                $ref: '#/components/schemas/Email'
+              password:
+                $ref: '#/components/schemas/Password'
+              role:
+                $ref: '#/components/schemas/Role'
+              user_name:
+                $ref: '#/components/schemas/UserName'
+  schemas:
+    AccessToken:
+      type: string
+      description: A temporary token issued after logging in. Send it with requests that require authorization. 
+      example: fa0b97b2-445f-41d2-b50f-fb3b014a301e
+    SpecialRequests:
+      type: string
+      nullable: true
+      description: Custom instructions for preparing a dish or order. Optional.
+    Auth:
+      type: object
+      description: Details of an authentication session.
+      properties:
+        auth_id:
+          $ref: '#/components/schemas/Id'
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        access_token:
+          $ref: '#/components/schemas/AccessToken'
+        expires_at:
+          $ref: '#/components/schemas/ExpiresAt'
+        refresh_token:
+          $ref: '#/components/schemas/RefreshToken'
+        token_type:
+          $ref: '#/components/schemas/TokenType'
+        user_name:
+          $ref: '#/components/schemas/UserName'
+    Category:
+      type: string
+      enum:
+        - Appetizer
+        - Main Course
+        - Dessert
+        - Drinks
+      example: Main Course
+      description: The category of the dish.
+    CreatedAt:
+      type: string
+      format: date-time
+      example: '2024-04-22T10:00:00Z'
+      readOnly: true
+      description: The date (YYYY-MM-DD) and time at which an object was created.
+    Description:
+      type: string
+      example: A description of the resource.
+    Dish:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        name:
+          type: string
+          example: Risotto alla Milanese
+          description: The name of the dish.
+        description:
+          $ref: '#/components/schemas/Description'
+        category:
+          $ref: '#/components/schemas/Category'
+        image_name:
+          $ref: '#/components/schemas/ImageName'
+        ingredients:
+          $ref: '#/components/schemas/Ingredients'
+        preparation_time:
+          $ref: '#/components/schemas/Price'
+        price:
+          $ref: '#/components/schemas/Price'
+        station:
+          $ref: '#/components/schemas/Station'
+    DishIds:
+      type: array
+      items:
+        type: string
+      example:
+        - 692a4a34a46ecf001f35ac6f
+        - 6a4a857c022eb7001f9b8972
+        - 6b7c2441a0db43001f9bf377
+      description: The IDs of the dishes.
+    Email:
+      type: string
+      format: email
+      description: The user's email address.
+      example: johndoe@gmail.com
+    ExpiresAt:
+      type: string
+      format: date-time
+      example: '2024-04-22T10:00:00Z'
+      readOnly: true
+      description: The date and time when the access token expires, in UTC format (YYYY-MM-DDTHH:MM:SSZ).
+    RefreshToken:
+      type: string
+      description: A token used to get a new access token without needing to log in again.
+      example: d1a3e281-96b6-4f77-a587-7b6c8c2a96d9
+    Id:
+      type: string
+      example: 674d0bf5c28b69001f8e03a1
+      readOnly: true
+      description: A unique identifier for an object. This can be used for an ingredient, dish, or order.
+    ImageName:
+      type: string
+      description: The name of the image that represents an ingredient.
+      example: burger
+    Ingredients:
+      type: array
+      description: A list of ingredients for a dish. Each item indicates the ingredient and whether the ingredient is essential.
+      items:
+        type: object
+        properties:
+          ingredient_id:
+            type: string
+            example: '66294b2a4475a41f3e709bc5'
+            description: The unique ID of the ingredient.
+          is_essential:
+            type: boolean
+            example: true
+            description: Indicates whether the dish requires this ingredient. If `true` and the ingredient is out of stock, the dish cannot be ordered.
+      example:
+        - ingredient_id: '66294b2a4475a41f3e709bc5'
+          is_essential: true
+        - ingredient_id: '66294b2a4475a41f3e709bc6'
+          is_essential: true
+        - ingredient_id: '66294b2a4475a41f3e709bc7'
+          is_essential: false
+    Ingredient:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        name:
+          type: string
+          example: Carrot
+          description: The name of the  as it will appear in the user interface. Use title case capitalizatin.
+        in_stock_qty:
+          $ref: '#/components/schemas/InStockQty'
+        price:
+          $ref: '#/components/schemas/Price'
+    InStockQty:
+      type: integer
+      description: Indicates the number of ingredients in stock. This is used to determine if a dish can be prepared. If the number is zero or less, the dish is hidden from the menu.
+      example: 3
+    Order:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        name:
+          type: string
+          pattern: ^[^\s]*$
+          example: John
+          description: The customer's name.
+        table_number:
+          $ref: '#/components/schemas/TableNumber'
+        dish_ids:
+          $ref: '#/components/schemas/DishIds'
+        special_requests:
+          $ref: '#/components/schemas/SpecialRequests'
+        priority:
+          $ref: '#/components/schemas/Priority'
+        scheduled_at:
+          $ref: '#/components/schemas/ScheduledAt'
+        status:
+          $ref: '#/components/schemas/Status'
+    Password:
+      type: string
+      description: |
+        A password must be at least eight characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character (@, $, !, %, *, ?, &).
+      example: P@ssw0rd!
+    PreparationTime:
+      type: integer
+      description: Indicates how long (in minutes) it will take to prepare the dish. The value must be greater than `0`.
+      example: 45
+    Price:
+      type: number
+      format: float
+      example: 999
+      description: Indicates (in cents) how much a dish or ingredient cost.
+    Priority:
+      type: integer
+      minimum: 0
+      maximum: 5
+      default: 3
+      description: A number indicating the dish's priority. Default is `3`. The minimum is `0` and the maximum is `5`. 
+    Problem:
+      type: object
+      properties:
+        title:
+          type: string
+          description: A summary of the error.
+          example: Resource not found
+        detail:
+          type: string
+          description: An explanation of what went wrong with the request.
+          example: No order exists with this ID.
+      required:
+        - title
+        - detail
+    Role:
+      type: string
+      enum:
+        - patron
+        - expeditor
+        - chef
+        - manager
+      example: manager
+      description: Indicates the role of the user in a user account.
+    ScheduledAt:
+      type: string
+      format: date-time
+      description: The date and time the order is scheduled for.
+      nullable: true
+      example: null
+    Station:
+      type: string
+      description: The station that prepares the dish. 
+      enum:
+        - cold
+        - hot
+        - beverages
+      example: hot
+    Status:
+      type: string
+      nullable: true
+      enum:
+        - Draft
+        - Received
+        - In Progress
+        - Ready for Assembly
+        - On the Way
+        - Ready for Pickup
+      example: Received
+      description: The status of the order. 
+    TableNumber:
+      type: integer
+      example: 8
+      nullable: true
+      description: The customer's table number for in-house orders.
+    TokenType:
+      type: string
+      description: The type of access token used to authenticate a client's request. For `Bearer` tokens, send the token in the `Authorization` header of the request.
+      example: Bearer
+    UpdatedAt:
+      type: string
+      format: date-time
+      example: '2024-04-22T10:00:00Z'
+      readOnly: true
+      description: The date (YYYY-MM-DD) and time at which an object was updated.
+    User:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        user_name:
+          $ref: '#/components/schemas/UserName'
+        email:
+          $ref: '#/components/schemas/Email'
+        password:
+          $ref: '#/components/schemas/Password'
+        role:
+          $ref: '#/components/schemas/Role'
+    UserName:
+      type: string
+      description: The user name of the user for login purposes. It cannot contain spaces.
+      example: john_doe
+  securitySchemes:
+    AccessToken:
+      type: http
+      scheme: bearer
+    BasicAuth:
+      type: http
+      scheme: basic
+      description: Authentication through a username and password. Used to obtain an access token.
