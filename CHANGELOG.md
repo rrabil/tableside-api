@@ -2,6 +2,12 @@
 
 All notable changes to this project are in this file. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-24
+
+### Changed
+
+- Connect the docs repo to the kit and the skills library ([#2](https://github.com/rrabil/tableside-api/pull/2))
+
 ## 2026-12-07
 
 ### Fixed
