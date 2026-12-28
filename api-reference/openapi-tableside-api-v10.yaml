@@ -57,7 +57,7 @@ paths:
                 type: string
               description: The URL of the newly created order.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -145,7 +145,7 @@ paths:
                     type: integer
                     example: 20
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -189,7 +189,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Order'
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -246,7 +246,7 @@ paths:
         '204':
           description: The request was successful. The response doesn't contain a body.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -290,7 +290,7 @@ paths:
         '204':
           description: The request was successful. The response doesn't contain a body.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -376,7 +376,7 @@ paths:
                     type: integer
                     example: 1
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -423,7 +423,7 @@ paths:
                 type: string
               description: The URL of the newly created resource.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -513,7 +513,7 @@ paths:
                     example: 20
                     description: The number of dishes matching the request.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -557,7 +557,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Dish'
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -612,7 +612,7 @@ paths:
         '204':
           description: The request was successful. The response doesn't contain a body.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -655,7 +655,7 @@ paths:
         '204':
           description: The request was successful. The response doesn't contain a body.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -743,7 +743,7 @@ paths:
                     type: integer
                     example: 1
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -789,7 +789,7 @@ paths:
                 type: string
               description: The URL of the new ingredient.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -872,7 +872,7 @@ paths:
                     type: integer
                     example: 1
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -916,7 +916,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Ingredient'
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -966,7 +966,7 @@ paths:
         '204':
           description: The request was successful. The response doesn't contain a body.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -1010,7 +1010,7 @@ paths:
         '204':
           description: The request was successful. The response doesn't contain a body.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -1050,7 +1050,7 @@ paths:
                 type: string
               description: The URL of the new user account.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '409':
           description: Conflict. The server understands the request but cannot complete it because it conflicts with the target resource.
           content:
@@ -1125,7 +1125,7 @@ paths:
                     type: integer
                     example: 20
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -1166,7 +1166,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -1216,7 +1216,7 @@ paths:
         '204':
           description: The request was successful. The response doesn't contain a body.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -1259,7 +1259,7 @@ paths:
         '204':
           description: The request was successful. The response doesn't contain a body.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
@@ -1307,7 +1307,7 @@ paths:
                 type: string
               description: The URL of the new session.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '409':
           description: Conflict. The server understands the request but cannot complete it because it conflicts with the target resource.
           content:
@@ -1352,7 +1352,7 @@ paths:
                 type: string
               description: The URL of the refreshed session.
         '400':
-          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, missing required fields, or a payload that is too large.
+          description: Bad request. The server cannot process the request due to a client error, such as malformed syntax, invalid JSON, or missing required fields.
         '401':
           description: Unauthorized. You must log in or provide a valid token before the server can fulfill the request.
         '403':
