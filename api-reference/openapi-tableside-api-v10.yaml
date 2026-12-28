@@ -1499,7 +1499,7 @@ components:
                   - 6a4a857c022eb7001f9b8972
                   - 6b7c2441a0db43001f9bf377
                 special_requests: No peanuts.
-                scheduled at: null
+                scheduled_at: null
             Order - Scheduled:
               value:
                 name: Ben
@@ -1647,7 +1647,7 @@ components:
         ingredients:
           $ref: '#/components/schemas/Ingredients'
         preparation_time:
-          $ref: '#/components/schemas/Price'
+          $ref: '#/components/schemas/PreparationTime'
         price:
           $ref: '#/components/schemas/Price'
         station:
