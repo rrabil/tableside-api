@@ -3,3 +3,37 @@ html[data-current-path="/"] [data-layout-item="page-description"],
 html[data-current-path="/"] [data-layout-item="page-header"] > .prose {
   display: none;
 }
+
+/* Notes are sand and warnings are amber, to suit the terracotta site colors. */
+.callout[data-callout-type="note"] {
+  --callout-background: #F8F2EA;
+  --callout-border: #E4D6C5;
+  --callout-text: #5E4632;
+}
+
+.callout[data-callout-type="warning"] {
+  --callout-background: #FFF6DB;
+  --callout-border: #F2CF75;
+  --callout-text: #7A4B00;
+}
+
+html.dark .callout[data-callout-type="note"] {
+  --callout-background: #2A231C;
+  --callout-border: #54463A;
+  --callout-text: #E6D5C3;
+}
+
+html.dark .callout[data-callout-type="warning"] {
+  --callout-background: #33270A;
+  --callout-border: #7A5A12;
+  --callout-text: #FBD67A;
+}
+
+.callout:is([data-callout-type="note"], [data-callout-type="warning"]) {
+  background-color: var(--callout-background);
+  border-color: var(--callout-border);
+}
+
+.callout:is([data-callout-type="note"], [data-callout-type="warning"]) :is([data-component-part="callout-content"], [data-component-part="callout-icon"] svg) {
+  color: var(--callout-text);
+}
