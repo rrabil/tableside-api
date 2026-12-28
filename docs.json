@@ -56,6 +56,11 @@
       "href": "https://app.mintlify.com"
     }
   },
+  "api": {
+    "examples": {
+      "prefill": true
+    }
+  },
   "contextual": {
     "options": [
       "copy",
