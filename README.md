@@ -1,55 +1,23 @@
-# Mintlify Starter Kit
+# Tableside API docs
 
-Use the starter kit to get your docs deployed and ready to customize.
+This repo holds sample documentation for the Tableside API, a collection of endpoints for building a restaurant ordering and management app. The site is a draft.
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+[View the live site](https://oracle-a09ec76d.mintlify.app)
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
+## What is here
 
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
+| Path | What it holds |
+|---|---|
+| `index.mdx`, `quickstart.mdx`, `api-flows/` | The pages |
+| `api-reference/` | The OpenAPI file that the API reference pages come from |
+| `docs.json` | The site settings and the page order |
 
-## AI-assisted writing
+For the full list of files and the writing rules, see [AGENTS.md](AGENTS.md).
 
-Set up your AI coding tool to work with Mintlify:
+## Preview the site on your computer
 
-```bash
-npx skills add https://mintlify.com/docs
-```
+The site is built with [Mintlify](https://mintlify.com).
 
-This command installs Mintlify's documentation skill for your configured AI tools like Claude Code, Cursor, Windsurf, and others. The skill includes component reference, writing standards, and workflow guidance.
-
-See the guides for [Claude Code](https://www.mintlify.com/docs/guides/claude-code), [Codex](https://www.mintlify.com/docs/guides/codex), [Cursor](https://www.mintlify.com/docs/guides/cursor), and [Devin Desktop](https://www.mintlify.com/docs/guides/devin-desktop) for tool-specific setup.
-
-## Development
-
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
-
-```
-npm i -g mint
-```
-
-Run the following command at the root of your documentation, where your `docs.json` is located:
-
-```
-mint dev
-```
-
-View your local preview at `http://localhost:3000`.
-
-## Publishing changes
-
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
-
-## Need help?
-
-### Troubleshooting
-
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
-
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+1. Install the Mintlify command line tool: `npm i -g mint`
+2. In the folder that holds `docs.json`, run `mint dev`.
+3. Open `http://localhost:3000` in a browser.
