@@ -31,6 +31,7 @@ It uses two shared repos:
 |---|---|
 | `index.mdx`, `quickstart.mdx`, `api-flows/` | The pages |
 | `docs.json` | Site settings and the page order. Its `contextual` setting turns on Mintlify's own menu for AI tools. |
+| `style.css` | Custom styles. Mintlify loads this file on every page. It hides the description under the title on the home page. |
 | `.mintignore` | Files that Mintlify keeps off the public site |
 | `sample.meta.yml` | Facts about the sample. The portfolio copies this file. |
 | `CHANGELOG.md` | The full record of changes. The weekly job writes it. |
