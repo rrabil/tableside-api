@@ -1,15 +1,47 @@
 ---
 title: "Tableside API"
-description: "Build awesome restaurant ordering apps"
+description: "Use the Tableside API to build a restaurant app where patrons browse the menu and order food, and staff prepare the orders."
 ---
 
-Tableside API is a collection of endpoints you can use to build a restaurant ordering and management app. Use it to create and update a menu, allow customers to place orders, and support tracking and management of orders among restaurant staff. 
+The Tableside API is a collection of endpoints you can use to build a restaurant ordering and management app. Use it to create and update a menu, let patrons place orders, and help staff track and prepare those orders.
+
+## Start here
 
 <Columns cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Send your first request and read the response.
+  </Card>
   <Card title="Patron flow" icon="utensils" href="/api-flows/patron">
     Browse the menu, view dish details, and place an order.
   </Card>
   <Card title="Staff flow" icon="clipboard-list" href="/api-flows/staff">
     Retrieve orders, set their priority, and prepare them.
   </Card>
+  <Card title="API reference" icon="code" href="/api-reference/overview">
+    Look up each endpoint and send a test request from the page.
+  </Card>
 </Columns>
+
+## Follow an order from menu to pickup
+
+The patron flow and the staff flow describe two sides of the same order:
+
+1. **The patron orders.** Your app shows the menu, and the patron places an order. The new order has the status `Received`.
+2. **Staff prepare the order.** They set its priority and change its status to `In Progress`. Each dish lists the station that prepares it, such as `hot` or `cold`.
+3. **Staff assemble the order.** The status changes to `Ready for Assembly`, and then to `Ready for Pickup`.
+
+## What you can manage
+
+The endpoints are in five groups. Each link opens an endpoint page to start with.
+
+| Group | What you can do | Start with |
+|---|---|---|
+| Orders | Place orders, track their status, and update or delete them. | [Create an order](/api-reference/orders/create-an-order) |
+| Dishes | Build the menu, and look up the ingredients in each dish. | [Retrieve a list of dishes](/api-reference/dishes/retrieve-a-list-of-dishes) |
+| Ingredients | Track the price and the quantity in stock. | [Retrieve a list of ingredients](/api-reference/ingredients/retrieve-a-list-of-ingredients) |
+| Users | Create and manage accounts for patrons, staff, and managers. | [Create a user account](/api-reference/users/create-a-user-account) |
+| Auth | Get an access token, and refresh it when it expires. | [Get an access token](/api-reference/auth/authenticate-the-user-and-obtain-an-access-token) |
+
+<Note>
+  You can try every endpoint without an account. The **Try it** button on each endpoint page uses a mock server, which returns sample data and doesn't save your changes.
+</Note>
