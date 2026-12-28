@@ -21,7 +21,14 @@
       },
       {
         "group": "API reference",
-        "openapi": "api-reference/openapi-tableside-api-v10.yaml"
+        "pages": [
+          "api-reference/overview",
+          {
+            "group": "Endpoints",
+            "expanded": true,
+            "openapi": "api-reference/openapi-tableside-api-v10.yaml"
+          }
+        ]
       }
     ],
     "global": {
