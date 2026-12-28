@@ -1,0 +1,4 @@
+Tableside
+Mintlify
+(?i)mdx
+(?i)repos?

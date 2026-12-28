@@ -13,3 +13,6 @@ checks/
 sample.meta.yml
 release-notes.yml
 lychee.toml
+.vale.ini
+.vscode/
+styles/
