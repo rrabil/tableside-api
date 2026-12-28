@@ -8,6 +8,11 @@
     "dark": "#8F2F1E"
   },
   "favicon": "/favicon.svg",
+  "seo": {
+    "metatags": {
+      "canonical": "https://tableside-api.richardrabil.com"
+    }
+  },
   "navigation": {
     "pages": [
       {
