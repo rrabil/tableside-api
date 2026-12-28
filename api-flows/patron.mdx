@@ -8,15 +8,65 @@ description: "How patrons order food"
 
 Send requests to browse the menu, check ingredient quantities, view dish details, and place an order.
 
+## Before you begin
+
+The commands on this page go to a mock server, which returns sample data and doesn't save anything. They need `curl`, a command-line tool that sends web requests. To check that you have it, see the [Quickstart](/quickstart#before-you-begin).
+
+Save the mock server's address under a short name, `BASE_URL`, so that you don't have to repeat it in each command. Run this command once:
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+BASE_URL="https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io"
+```
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+$BASE_URL = "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io"
+```
+
+</Tab>
+</Tabs>
+
+Your terminal remembers the name until you close the window. If you open a new window, run the command again.
+
+<Warning>
+  If a command fails with an error that starts with `curl: (3)`, `BASE_URL` isn't saved in this window. Run the `BASE_URL` command again, and then retry.
+</Warning>
+
+Some commands include an `Authorization` line, where an access token goes. The mock server doesn't check it, so `sample-token` works. Don't send a real token.
+
+<Note>
+  The mock server returns the same sample data each time, so your responses differ from the examples on this page. For example, you get a risotto even when you filter for appetizers.
+</Note>
+
 ## 1. Start Browsing
 
 ### Request
 
-The client sends an HTTP request to `https://{{baseUrl}}/dishes` to get a list of available dishes. To view dishes in a particular category, include `filter=category.eq~{CategoryName}` in the query parameters.
+The client sends an HTTP request to `/dishes` to get a list of available dishes. To view dishes in a particular category, include `filter=category.eq~{CategoryName}` in the query parameters.
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+curl "$BASE_URL/dishes?filter=category.eq~Appetizer"
 ```
-curl -X GET "https://{{baseUrl}}/dishes?filter=category.eq~Appetizer"
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+curl.exe "$BASE_URL/dishes?filter=category.eq~Appetizer"
 ```
+
+</Tab>
+</Tabs>
 
 ### Response
 
@@ -100,11 +150,26 @@ The client displays these dishes as the patron's menu and uses a dish's `id` in 
 
 ### Request
 
-The client sends an HTTP request to `https://{{baseUrl}}/ingredients/{id}` to get the details of a dish's ingredients. To view the in-stock quantity of the ingredient, include the `name` and `in_stock_qty` fields in the query parameters.
+The client sends an HTTP request to `/ingredients/{id}` to get the details of a dish's ingredients. To view the in-stock quantity of the ingredient, include the `name` and `in_stock_qty` fields in the query parameters.
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+curl "$BASE_URL/ingredients/6af1f160b7c431c173cf9d41?fields=name|in_stock_qty"
 ```
-curl -X GET "https://{{baseUrl}}/ingredients/id?fields=name|in_stock_qty"
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+curl.exe "$BASE_URL/ingredients/6af1f160b7c431c173cf9d41?fields=name|in_stock_qty"
 ```
+
+</Tab>
+</Tabs>
 
 ### Response
 
@@ -122,11 +187,26 @@ If the request was successful, the server responds with a `200 OK` status code w
 
 ### Request
 
-The client sends an HTTP request to `https://{{baseUrl}}/dishes/{id}` to get the details of a dish. 
+The client sends an HTTP request to `/dishes/{id}` to get the details of a dish. 
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+curl "$BASE_URL/dishes/6af1f160b7c431c173cf9d55"
 ```
-curl -X GET "https://{{baseUrl}}/dishes/{id}"
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+curl.exe "$BASE_URL/dishes/6af1f160b7c431c173cf9d55"
 ```
+
+</Tab>
+</Tabs>
 
 ### Response
 
@@ -163,21 +243,36 @@ If the request was successful, the server responds with a `200 OK` status code w
 
 ### Request
 
-The client sends a POST HTTP request to `https://{{baseUrl}}/orders` to place an order. The request body must include values in the `name` and `dish_ids` fields.
+The client sends a POST HTTP request to `/orders` to place an order. The request body must include values in the `name` and `dish_ids` fields.
 
-```
-curl -X POST "https://{{baseUrl}}/orders" \
--H 'accept: application/json' \
--H 'Content-Type: application/json' \
--d {
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+curl -X POST "$BASE_URL/orders" \
+  -H "Authorization: Bearer sample-token" \
+  -H "Content-Type: application/json" \
+  -d '{
   "name": "Richard",
   "table_number": 25,
   "dish_ids": [
-    "6af1f160b7c431c173cf9d55",
+    "6af1f160b7c431c173cf9d55"
   ],
-  "scheduled_at": null,
-}
+  "scheduled_at": null
+}'
 ```
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+'{"name": "Richard", "table_number": 25, "dish_ids": ["6af1f160b7c431c173cf9d55"], "scheduled_at": null}' | curl.exe -X POST "$BASE_URL/orders" -H "Authorization: Bearer sample-token" -H "Content-Type: application/json" -d "@-"
+```
+
+</Tab>
+</Tabs>
 
 ### Response
 
@@ -194,7 +289,7 @@ If the request was successful, the server responds with a `201 Created` status c
     "priority": 3,
     "dish_ids": [
         "6af1f160b7c431c173cf9d55"
-    ],
+    ]
 }
 ```
 

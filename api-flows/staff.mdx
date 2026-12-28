@@ -7,17 +7,67 @@ description: "How staff manage orders"
 
 Send requests to retrieve orders, prioritize and prepare, retrieve dishes for an order, display dish ingredients, and assemble the order.
 
+## Before you begin
+
+The commands on this page go to a mock server, which returns sample data and doesn't save anything. They need `curl`, a command-line tool that sends web requests. To check that you have it, see the [Quickstart](/quickstart#before-you-begin).
+
+Save the mock server's address under a short name, `BASE_URL`, so that you don't have to repeat it in each command. Run this command once:
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+BASE_URL="https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io"
+```
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+$BASE_URL = "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io"
+```
+
+</Tab>
+</Tabs>
+
+Your terminal remembers the name until you close the window. If you open a new window, run the command again.
+
+<Warning>
+  If a command fails with an error that starts with `curl: (3)`, `BASE_URL` isn't saved in this window. Run the `BASE_URL` command again, and then retry.
+</Warning>
+
+Some commands include an `Authorization` line, where an access token goes. The mock server doesn't check it, so `sample-token` works. Don't send a real token.
+
+<Note>
+  The mock server returns the same sample data each time, so your responses differ from the examples on this page. For example, an order's status stays "Received" after you change it.
+</Note>
+
 ## 1. Display an Order
 
 ### Request
 
-The client sends an HTTP request to `https://{{baseUrl}}/orders` to get a list of orders. 
+The client sends an HTTP request to `/orders` to get a list of orders. 
 
 Include the `status` filter to retrieve orders in the "Received" status. You can also specify the `priority`, `table_number`, `status`, and `dish_ids` fields to retrieve more detailed information for each order.
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+curl "$BASE_URL/orders?fields=table_number|status|priority|dish_ids&filter=status.eq~Received"
 ```
-curl -X GET 'https://{{baseUrl}}/orders?fields=table_number|status|priority|dish_ids&filter=status.eq~Received'
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+curl.exe "$BASE_URL/orders?fields=table_number|status|priority|dish_ids&filter=status.eq~Received"
 ```
+
+</Tab>
+</Tabs>
 
 ### Response
 
@@ -46,7 +96,7 @@ If the request was successful, the server responds with a `200 OK` status code w
                 "6af1f160b7c431c173cf9dc8",
                 "6af1f160b7c431c173cf9d6d"
             ]
-        },
+        }
     ] 
 }
 ```
@@ -55,22 +105,36 @@ If the request was successful, the server responds with a `200 OK` status code w
 
 ### Request
 
-The client sends a PUT HTTP request to `https://{{baseUrl}}/orders/:id` and specifies a new value in the `priority` field to update the order's priority.
+The client sends a PUT HTTP request to `/orders/{id}` and specifies a new value in the `priority` field to update the order's priority.
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+curl -X PUT "$BASE_URL/orders/6b03612d2adf95b5cb2ffd1e" \
+  -H "Authorization: Bearer sample-token" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "table_number": 25,
+  "status": "Received",
+  "priority": 1,
+  "dish_ids": [
+    "6af1f160b7c431c173cf9d55"
+  ]
+}'
 ```
-curl -X PUT 'https://{{baseUrl}}/orders/:id' \
--H 'accept: application/json' \
--H 'Content-Type: application/json' \
--d 
-{
-    "table_number": 25,
-    "status": "Received",
-    "priority": 1,
-    "dish_ids": [
-        "6af1f160b7c431c173cf9d55"
-    ],
-}
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+'{"table_number": 25, "status": "Received", "priority": 1, "dish_ids": ["6af1f160b7c431c173cf9d55"]}' | curl.exe -X PUT "$BASE_URL/orders/6b03612d2adf95b5cb2ffd1e" -H "Authorization: Bearer sample-token" -H "Content-Type: application/json" -d "@-"
 ```
+
+</Tab>
+</Tabs>
 
 ### Response
 
@@ -85,11 +149,11 @@ In the example below, the `priority` was successfully changed to 1. (Previously,
     "updated_at": "2026-11-22T22:44:53.089Z",
     "scheduled_at": null,
     "table_number": 25,
-    "status": "In Progress",
+    "status": "Received",
     "priority": 1,
     "dish_ids": [
         "6af1f160b7c431c173cf9d55"
-    ],
+    ]
 }
 ```
 
@@ -97,22 +161,36 @@ In the example below, the `priority` was successfully changed to 1. (Previously,
 
 ### Request
 
-The client sends a PUT HTTP request to `https://{{baseUrl}}/orders/:id` and specifies a new value in the `status` field to initiate the order's preparation.
+The client sends a PUT HTTP request to `/orders/{id}` and specifies a new value in the `status` field to initiate the order's preparation.
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+curl -X PUT "$BASE_URL/orders/6b03612d2adf95b5cb2ffd1e" \
+  -H "Authorization: Bearer sample-token" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "table_number": 25,
+  "status": "In Progress",
+  "priority": 1,
+  "dish_ids": [
+    "6af1f160b7c431c173cf9d55"
+  ]
+}'
 ```
-curl -X PUT 'https://{{baseUrl}}/orders/:id' \
--H 'accept: application/json' \
--H 'Content-Type: application/json' \
--d 
-{
-    "table_number": 25,
-    "status": "In Progress",
-    "priority": 1,
-    "dish_ids": [
-        "6af1f160b7c431c173cf9d55"
-    ],
-}
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+'{"table_number": 25, "status": "In Progress", "priority": 1, "dish_ids": ["6af1f160b7c431c173cf9d55"]}' | curl.exe -X PUT "$BASE_URL/orders/6b03612d2adf95b5cb2ffd1e" -H "Authorization: Bearer sample-token" -H "Content-Type: application/json" -d "@-"
 ```
+
+</Tab>
+</Tabs>
 
 ### Response
 
@@ -131,7 +209,7 @@ In the example below, the `status` was successfully changed to "In Progress". (P
     "priority": 1,
     "dish_ids": [
         "6af1f160b7c431c173cf9d55"
-    ],
+    ]
 }
 ```
 
@@ -140,11 +218,26 @@ In the example below, the `status` was successfully changed to "In Progress". (P
 
 ### Request
 
-The client sends an HTTP request to `https://{{baseUrl}}/orders/:id/dishes` and includes the `fields` parameter to identify the station for each dish in the order. 
+The client sends an HTTP request to `/orders/{id}/dishes` and includes the `fields` parameter to identify the station for each dish in the order. 
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+curl "$BASE_URL/orders/6b03612d2adf95b5cb2ffd1e/dishes?fields=name|station"
 ```
-curl -X GET 'https://{{baseUrl}}/orders/:id/dishes?fields=name|station'
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+curl.exe "$BASE_URL/orders/6b03612d2adf95b5cb2ffd1e/dishes?fields=name|station"
 ```
+
+</Tab>
+</Tabs>
 
 ### Response
 
@@ -167,11 +260,26 @@ If the request was successful, the server responds with a `200 OK` status code w
 
 ### Request
 
-The client sends an HTTP request to `https://{{baseUrl}}/dishes/:id/ingredients` to identify ingredients in a dish associated with the order.
+The client sends an HTTP request to `/dishes/{id}/ingredients` to identify ingredients in a dish associated with the order.
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+curl "$BASE_URL/dishes/6af1f160b7c431c173cf9d55/ingredients"
 ```
-curl -X GET 'https://{{baseUrl}}/dishes/:id/ingredients'
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+curl.exe "$BASE_URL/dishes/6af1f160b7c431c173cf9d55/ingredients"
 ```
+
+</Tab>
+</Tabs>
 
 ### Response
 
@@ -205,23 +313,37 @@ If the request was successful, the server responds with a `200 OK` status code w
 
 ### Request
 
-The client sends a PUT HTTP request to `https://{{baseUrl}}/orders/:id` and specifies a new value in the `status` field to indicate the order is ready for assembly.
+The client sends a PUT HTTP request to `/orders/{id}` and specifies a new value in the `status` field to indicate the order is ready for assembly.
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+curl -X PUT "$BASE_URL/orders/6b03612d2adf95b5cb2ffd1e" \
+  -H "Authorization: Bearer sample-token" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "table_number": 25,
+  "status": "Ready for Assembly",
+  "priority": 1,
+  "dish_ids": [
+    "6af1f160b7c431c173cf9d55"
+  ],
+  "special_requests": "Easy on the cheese"
+}'
 ```
-curl -X PUT 'https://{{baseUrl}}/orders/:id' \
--H 'accept: application/json' \
--H 'Content-Type: application/json' \
--d 
-{
-    "table_number": 25,
-    "status": "Ready for Assembly",
-    "priority": 1,
-    "dish_ids": [
-        "6af1f160b7c431c173cf9d55"
-    ],
-    "special_requests": "Easy on the cheese"
-}
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+'{"table_number": 25, "status": "Ready for Assembly", "priority": 1, "dish_ids": ["6af1f160b7c431c173cf9d55"], "special_requests": "Easy on the cheese"}' | curl.exe -X PUT "$BASE_URL/orders/6b03612d2adf95b5cb2ffd1e" -H "Authorization: Bearer sample-token" -H "Content-Type: application/json" -d "@-"
 ```
+
+</Tab>
+</Tabs>
 
 ### Response
 
@@ -240,7 +362,7 @@ In the example below, the `status` was successfully changed to "Ready for Assemb
     "priority": 1,
     "dish_ids": [
         "6af1f160b7c431c173cf9d55"
-    ],
+    ]
 }
 ```
 
@@ -248,22 +370,36 @@ In the example below, the `status` was successfully changed to "Ready for Assemb
 
 ### Request
 
-The client sends a PUT HTTP request to `https://{{baseUrl}}/orders/:id` and specifies a new value in the `status` field to indicate the order is ready for pickup.
+The client sends a PUT HTTP request to `/orders/{id}` and specifies a new value in the `status` field to indicate the order is ready for pickup.
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+curl -X PUT "$BASE_URL/orders/6b03612d2adf95b5cb2ffd1e" \
+  -H "Authorization: Bearer sample-token" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "table_number": 25,
+  "status": "Ready for Pickup",
+  "priority": 1,
+  "dish_ids": [
+    "6af1f160b7c431c173cf9d55"
+  ]
+}'
 ```
-curl -X PUT 'https://{{baseUrl}}/orders/:id' \
--H 'accept: application/json' \
--H 'Content-Type: application/json' \
--d 
-{
-    "table_number": 25,
-    "status": "Ready for Pickup",
-    "priority": 1,
-    "dish_ids": [
-        "6af1f160b7c431c173cf9d55"
-    ],
-}
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+'{"table_number": 25, "status": "Ready for Pickup", "priority": 1, "dish_ids": ["6af1f160b7c431c173cf9d55"]}' | curl.exe -X PUT "$BASE_URL/orders/6b03612d2adf95b5cb2ffd1e" -H "Authorization: Bearer sample-token" -H "Content-Type: application/json" -d "@-"
 ```
+
+</Tab>
+</Tabs>
 
 ### Response
 
@@ -282,6 +418,6 @@ In the example below, the `status` was successfully changed to "Ready for Pickup
     "priority": 1,
     "dish_ids": [
         "6af1f160b7c431c173cf9d55"
-    ],
+    ]
 }
 ```

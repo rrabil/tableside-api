@@ -23,24 +23,51 @@ On Windows, use PowerShell and type `curl.exe` instead of `curl`:
 curl.exe --version
 ```
 
-If you see a version number, you're ready. You don't need an account or a real access token.
+If you see a version number, `curl` is ready. You don't need an account or a real access token.
 
-## Step 1: Get the menu
-
-Ask the API for a list of dishes.
+Save the mock server's address under a short name, `BASE_URL`, so that you don't have to repeat it in each command. Run this command once:
 
 <Tabs>
 <Tab title="macOS or Linux">
 
 ```bash
-curl "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/dishes"
+BASE_URL="https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io"
 ```
 
 </Tab>
 <Tab title="Windows PowerShell">
 
 ```powershell
-curl.exe "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/dishes"
+$BASE_URL = "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io"
+```
+
+</Tab>
+</Tabs>
+
+Your terminal remembers the name until you close the window. If you open a new window, run the command again.
+
+<Warning>
+  If a command fails with an error that starts with `curl: (3)`, `BASE_URL` isn't saved in this window. Run the `BASE_URL` command again, and then retry.
+</Warning>
+
+## Step 1: Get the menu
+
+Ask the API for a list of dishes.
+
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
+<Tabs>
+<Tab title="macOS or Linux">
+
+```bash
+curl "$BASE_URL/dishes"
+```
+
+</Tab>
+<Tab title="Windows PowerShell">
+
+```powershell
+curl.exe "$BASE_URL/dishes"
 ```
 
 </Tab>
@@ -71,11 +98,13 @@ The mock server always returns this one dish, although `total_results` is 20.
 
 Send the patron's name, a table number, and the `id` of the dish.
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
 <Tabs>
 <Tab title="macOS or Linux">
 
 ```bash
-curl -i -X POST "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/orders" \
+curl -i -X POST "$BASE_URL/orders" \
   -H "Authorization: Bearer sample-token" \
   -H "Content-Type: application/json" \
   -d '{"name": "Maria", "table_number": 25, "dish_ids": ["674d0bf5c28b69001f8e03a1"]}'
@@ -85,7 +114,7 @@ curl -i -X POST "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/orde
 <Tab title="Windows PowerShell">
 
 ```powershell
-'{"name": "Maria", "table_number": 25, "dish_ids": ["674d0bf5c28b69001f8e03a1"]}' | curl.exe -i -X POST "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/orders" -H "Authorization: Bearer sample-token" -H "Content-Type: application/json" -d "@-"
+'{"name": "Maria", "table_number": 25, "dish_ids": ["674d0bf5c28b69001f8e03a1"]}' | curl.exe -i -X POST "$BASE_URL/orders" -H "Authorization: Bearer sample-token" -H "Content-Type: application/json" -d "@-"
 ```
 
 </Tab>
