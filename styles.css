@@ -1,0 +1,5 @@
+/* Hide the description under the title, on the home page only. */
+html[data-current-path="/"] [data-layout-item="page-description"],
+html[data-current-path="/"] [data-layout-item="page-header"] > .prose {
+  display: none;
+}

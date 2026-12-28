@@ -3,7 +3,7 @@ title: "Tableside API"
 description: "Use the Tableside API to build a restaurant app where patrons browse the menu and order food, and staff prepare the orders."
 ---
 
-The Tableside API is a collection of endpoints you can use to build a restaurant ordering and management app. Use it to create and update a menu, let patrons place orders, and help staff track and prepare those orders.
+Tableside API is a fictional collection of endpoints you can use to build a restaurant ordering and management app. Use it to create and update a menu, allow patrons to place orders, and enable your to staff track and prepare orders.
 
 ## Start here
 
@@ -22,17 +22,21 @@ The Tableside API is a collection of endpoints you can use to build a restaurant
   </Card>
 </Columns>
 
-## Follow an order from menu to pickup
+## Two main flows: patron and staff
 
-The patron flow and the staff flow describe two sides of the same order:
+There are two main flows with Tableside: a [patron flow](api-flows/patron.mdx) and a [staff flow](api-flows/staff.mdx). Both flows are two sides of the same order:
 
 1. **The patron orders.** Your app shows the menu, and the patron places an order. The new order has the status `Received`.
 2. **Staff prepare the order.** They set its priority and change its status to `In Progress`. Each dish lists the station that prepares it, such as `hot` or `cold`.
 3. **Staff assemble the order.** The status changes to `Ready for Assembly`, and then to `Ready for Pickup`.
 
-## What you can manage
+## What you can do with the endpoints
 
-The endpoints are in five groups. Each link opens an endpoint page to start with.
+The endpoints are organized in five groups. Each link opens an endpoint page to start with.
+
+<Note>
+  You can try every endpoint without an account. The **Try it** button on each endpoint page uses a mock server, which returns sample data and doesn't save your changes.
+</Note>
 
 | Group | What you can do | Start with |
 |---|---|---|
@@ -41,7 +45,3 @@ The endpoints are in five groups. Each link opens an endpoint page to start with
 | Ingredients | Track the price and the quantity in stock. | [Retrieve a list of ingredients](/api-reference/ingredients/retrieve-a-list-of-ingredients) |
 | Users | Create and manage accounts for patrons, staff, and managers. | [Create a user account](/api-reference/users/create-a-user-account) |
 | Auth | Get an access token, and refresh it when it expires. | [Get an access token](/api-reference/auth/authenticate-the-user-and-obtain-an-access-token) |
-
-<Note>
-  You can try every endpoint without an account. The **Try it** button on each endpoint page uses a mock server, which returns sample data and doesn't save your changes.
-</Note>
