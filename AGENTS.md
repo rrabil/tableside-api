@@ -36,6 +36,9 @@ It uses two shared repos:
 | `CHANGELOG.md` | The full record of changes. The weekly job writes it. |
 | `release-notes.yml` | Settings for the weekly changelog job |
 | `lychee.toml` | Settings for the weekly link check |
+| `.vale.ini` | Settings for Vale, which checks spelling and the Google writing style in the pages and `README.md` |
+| `styles/config/vocabularies/Tableside/accept.txt` | Project words that Vale accepts as correct |
+| `.vscode/` | Settings for the Vale extension in VS Code. They download the Google style when VS Code starts. |
 | `.github/workflows/` | Three workflows. See [Workflows](#workflows). |
 | `.github/release.yml`, `.github/pull_request_template.md` | Copies from the kit. The template has the `Release note:` line. |
 | `checks/kit-updates/` | The weekly check for changes in the kit and the skills library. See its `README.md`. |
@@ -104,3 +107,5 @@ The weekly check compares the first file with its original. It also reports any 
 - `mint validate` checks the content and the build.
 - `mint broken-links` checks the links between pages.
 - `node checks/kit-updates/check.mjs` compares this repo with the kit and the skills library.
+- `vale sync` downloads the Google style. Run it once before the next command.
+- `vale *.mdx api-flows api-reference README.md` checks spelling and style. It is not a required check on pull requests.

@@ -1,0 +1,5 @@
+# Vale downloads the Google style into this folder. Keep only the project's own word list.
+*
+!.gitignore
+!config/
+!config/**
