@@ -2,7 +2,7 @@
 
 This repo holds sample documentation for the Tableside API, a collection of endpoints for building a restaurant ordering and management app. The site is a draft.
 
-[View the live site](https://oracle-a09ec76d.mintlify.app)
+[View the live site](https://tableside-api.richardrabil.com)
 
 ## What is here
 
