@@ -1,9 +1,0 @@
-/* Home page only: hide the description under the title, because the first
-   paragraph says the same thing. Search engines and llms.txt still get the
-   description from index.mdx.
-   Mintlify documents the first selector. The second one covers pages that
-   Mintlify renders without that attribute. */
-html[data-current-path="/"] [data-layout-item="page-description"],
-html[data-current-path="/"] [data-layout-item="page-header"] > .prose {
-  display: none;
-}
