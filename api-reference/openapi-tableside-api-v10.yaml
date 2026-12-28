@@ -10,15 +10,6 @@ info:
   license:
     name: Apache 2.0
     url: http://www.apache.org/licenses/LICENSE-2.0.html
-servers:
-  - url: '{gh-codespaces-server-url}/'
-    description: A GitHub Codespaces online development environment.
-    variables:
-      gh-codespaces-server-url:
-        default: https://glowing-barnacle-g5v7gv99wqhp7wj-80.app.github.dev
-        description: The URL of the GitHub Codespaces online development environment.
-  - url: http://localhost:80/
-    description: Local server running on the user's own computer.
 tags:
   - name: Orders
     description: Create, retrieve, update, and delete orders.
@@ -965,6 +956,10 @@ paths:
       responses:
         '200':
           description: The request was successful. The response contains the updated resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ingredient'
         '204':
           description: The request was successful. The response doesn't contain a body.
         '400':
@@ -1593,6 +1588,7 @@ components:
       type: string
       nullable: true
       description: Custom instructions for preparing a dish or order. Optional.
+      example: No peanuts.
     Auth:
       type: object
       description: Details of an authentication session.
@@ -1777,6 +1773,7 @@ components:
       maximum: 5
       default: 3
       description: A number indicating the dish's priority. Default is `3`. The minimum is `0` and the maximum is `5`. 
+      example: 3
     Problem:
       type: object
       properties:
