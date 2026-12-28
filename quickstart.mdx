@@ -3,7 +3,7 @@ title: "Quickstart"
 description: "Send your first two requests to the Tableside API: get the menu, then place an order."
 ---
 
-In this quickstart, you send two requests to the Tableside API from your terminal. First you get a dish from the menu, and then place an order for that dish.
+In this quickstart, you send two requests to the Tableside API from your terminal. First you get a dish from the menu, and then you place an order for that dish.
 
 The requests go to a mock server that returns sample data and doesn't save anything, so you can't break anything.
 
@@ -29,17 +29,22 @@ If you see a version number, you're ready. You don't need an account or a real a
 
 Ask the API for a list of dishes.
 
-**macOS or Linux**
+<Tabs>
+<Tab title="macOS or Linux">
 
 ```bash
 curl "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/dishes"
 ```
 
-**Windows PowerShell**
+</Tab>
+<Tab title="Windows PowerShell">
 
 ```powershell
 curl.exe "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/dishes"
 ```
+
+</Tab>
+</Tabs>
 
 The response contains a `results` list. This shortened example shows the fields to look at:
 
@@ -64,9 +69,10 @@ The mock server always returns this one dish, although `total_results` is 20.
 
 ## Step 2: Place an order
 
-Send the customer's name, a table number, and the `id` of the dish.
+Send the patron's name, a table number, and the `id` of the dish.
 
-**macOS or Linux**
+<Tabs>
+<Tab title="macOS or Linux">
 
 ```bash
 curl -i -X POST "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/orders" \
@@ -75,21 +81,25 @@ curl -i -X POST "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/orde
   -d '{"name": "Maria", "table_number": 25, "dish_ids": ["674d0bf5c28b69001f8e03a1"]}'
 ```
 
-**Windows PowerShell**
+</Tab>
+<Tab title="Windows PowerShell">
 
 ```powershell
 '{"name": "Maria", "table_number": 25, "dish_ids": ["674d0bf5c28b69001f8e03a1"]}' | curl.exe -i -X POST "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/orders" -H "Authorization: Bearer sample-token" -H "Content-Type: application/json" -d "@-"
 ```
 
+</Tab>
+</Tabs>
+
 The `Authorization` line is where an access token goes. The mock server doesn't check it, so `sample-token` works. Don't send a real token.
 
-The `-i` option tells `curl` to show the status code and headers above the response body.
+With the `-i` option, `curl` shows the status code and headers before the response body.
 
-## Step 3: Check that it worked
+## Step 3: Check your order
 
 Look for two things in the output:
 
-- The line that starts with `HTTP` contains `201`, the status code for "created".
+- The line that starts with `HTTP` contains `201`. This status code means that the API created the order.
 - The response body contains `"status": "Received"`.
 
 This shortened example shows the response body:
@@ -111,6 +121,6 @@ You've now read a menu and placed an order with the Tableside API.
 
 ## Next steps
 
-- [Patron flow](/api-flows/patron): Follow a customer from browsing the menu to placing an order.
+- [Patron flow](/api-flows/patron): Follow a patron from browsing the menu to placing an order.
 - [Staff flow](/api-flows/staff): See how restaurant staff receive and prepare orders.
 - [API reference](/api-reference/overview): Look up every endpoint, or send requests from your browser with the **Try it** button.
