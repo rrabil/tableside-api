@@ -18,6 +18,10 @@
           "api-flows/patron",
           "api-flows/staff"
         ]
+      },
+      {
+        "group": "API reference",
+        "openapi": "api-reference/openapi-tableside-api-v10.yaml"
       }
     ],
     "global": {
