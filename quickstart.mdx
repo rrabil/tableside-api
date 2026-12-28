@@ -1,47 +1,116 @@
 ---
 title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+description: "Send your first two requests to the Tableside API: get the menu, then place an order."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
+In this quickstart, you send two requests to the Tableside API from your terminal. First you get a dish from the menu. Then you place an order for that dish.
 
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+The requests go to a mock server. It returns sample data and doesn't save anything, so you can't break anything.
 
-## Prerequisites
+## Before you begin
 
-Before you begin, you must have:
+You need a terminal and `curl`, a command-line tool that sends web requests. Recent versions of macOS and Windows include `curl`. So do many Linux systems.
 
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
+To check that you have `curl`, open a terminal and run this command:
 
-## Get started
+```bash
+curl --version
+```
 
-<Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+On Windows, use PowerShell and type `curl.exe` instead of `curl`:
 
-    ```bash
-    npm install your-package
-    ```
-  </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+```powershell
+curl.exe --version
+```
 
-    ```bash
-    your-cli init
-    ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+If you see a version number, you're ready. You don't need an account or a real access token.
 
-    ```bash
-    your-cli start
-    ```
-  </Step>
-</Steps>
+## Step 1: Get the menu
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+Ask the API for a list of dishes.
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+**macOS or Linux**
+
+```bash
+curl "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/dishes"
+```
+
+**Windows PowerShell**
+
+```powershell
+curl.exe "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/dishes"
+```
+
+The response contains a `results` list. This shortened example shows the fields to look at:
+
+```json
+{
+  "results": [
+    {
+      "id": "674d0bf5c28b69001f8e03a1",
+      "name": "Risotto alla Milanese",
+      "category": "Main Course",
+      "preparation_time": 45,
+      "price": 999
+    }
+  ],
+  "total_results": 20
+}
+```
+
+Each dish has an `id`. You use the `id` of the risotto to order it in the next step.
+
+The mock server always returns this one dish, although `total_results` is 20.
+
+## Step 2: Place an order
+
+Send the customer's name, a table number, and the `id` of the dish.
+
+**macOS or Linux**
+
+```bash
+curl -i -X POST "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/orders" \
+  -H "Authorization: Bearer sample-token" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Maria", "table_number": 25, "dish_ids": ["674d0bf5c28b69001f8e03a1"]}'
+```
+
+**Windows PowerShell**
+
+```powershell
+'{"name": "Maria", "table_number": 25, "dish_ids": ["674d0bf5c28b69001f8e03a1"]}' | curl.exe -i -X POST "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io/orders" -H "Authorization: Bearer sample-token" -H "Content-Type: application/json" -d "@-"
+```
+
+The `Authorization` line is where an access token goes. The mock server doesn't check it, so `sample-token` works. Don't send a real token.
+
+The `-i` option tells `curl` to show the status code and headers above the response body.
+
+## Step 3: Check that it worked
+
+Look for two things in the output:
+
+- The line that starts with `HTTP` contains `201`, the status code for "created".
+- The response body contains `"status": "Received"`.
+
+This shortened example shows the response body:
+
+```json
+{
+  "id": "674d0bf5c28b69001f8e03a1",
+  "name": "John",
+  "table_number": 8,
+  "special_requests": "No peanuts.",
+  "priority": 3,
+  "status": "Received"
+}
+```
+
+You ordered for Maria at table 25, but the response shows John at table 8. That's expected. The mock server returns the same sample order every time.
+
+You've now read a menu and placed an order with the Tableside API.
+
+## Next steps
+
+- [Patron flow](/api-flows/patron): follow a customer from browsing the menu to placing an order.
+- [Staff flow](/api-flows/staff): see how restaurant staff receive and prepare orders.
+- [API reference](/api-reference/overview): look up every endpoint, or send requests from your browser with **Try it**.
