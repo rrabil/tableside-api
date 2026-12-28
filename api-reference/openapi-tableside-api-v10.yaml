@@ -10,6 +10,9 @@ info:
   license:
     name: Apache 2.0
     url: http://www.apache.org/licenses/LICENSE-2.0.html
+servers:
+  - url: https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io
+    description: Mock server. It returns sample data and does not save changes.
 tags:
   - name: Orders
     description: Create, retrieve, update, and delete orders.
