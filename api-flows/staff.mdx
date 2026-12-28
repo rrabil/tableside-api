@@ -32,6 +32,10 @@ $BASE_URL = "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io"
 
 Your terminal remembers the name until you close the window. If you open a new window, run the command again.
 
+<Warning>
+  If a command fails with an error that starts with `curl: (3)`, `BASE_URL` isn't saved in this window. Run the `BASE_URL` command again, and then retry.
+</Warning>
+
 Some commands include an `Authorization` line, where an access token goes. The mock server doesn't check it, so `sample-token` works. Don't send a real token.
 
 <Note>
@@ -45,6 +49,8 @@ Some commands include an `Authorization` line, where an access token goes. The m
 The client sends an HTTP request to `/orders` to get a list of orders. 
 
 Include the `status` filter to retrieve orders in the "Received" status. You can also specify the `priority`, `table_number`, `status`, and `dish_ids` fields to retrieve more detailed information for each order.
+
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
 
 <Tabs>
 <Tab title="macOS or Linux">
@@ -101,6 +107,8 @@ If the request was successful, the server responds with a `200 OK` status code w
 
 The client sends a PUT HTTP request to `/orders/{id}` and specifies a new value in the `priority` field to update the order's priority.
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
 <Tabs>
 <Tab title="macOS or Linux">
 
@@ -141,7 +149,7 @@ In the example below, the `priority` was successfully changed to 1. (Previously,
     "updated_at": "2026-11-22T22:44:53.089Z",
     "scheduled_at": null,
     "table_number": 25,
-    "status": "In Progress",
+    "status": "Received",
     "priority": 1,
     "dish_ids": [
         "6af1f160b7c431c173cf9d55"
@@ -154,6 +162,8 @@ In the example below, the `priority` was successfully changed to 1. (Previously,
 ### Request
 
 The client sends a PUT HTTP request to `/orders/{id}` and specifies a new value in the `status` field to initiate the order's preparation.
+
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
 
 <Tabs>
 <Tab title="macOS or Linux">
@@ -210,6 +220,8 @@ In the example below, the `status` was successfully changed to "In Progress". (P
 
 The client sends an HTTP request to `/orders/{id}/dishes` and includes the `fields` parameter to identify the station for each dish in the order. 
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
 <Tabs>
 <Tab title="macOS or Linux">
 
@@ -249,6 +261,8 @@ If the request was successful, the server responds with a `200 OK` status code w
 ### Request
 
 The client sends an HTTP request to `/dishes/{id}/ingredients` to identify ingredients in a dish associated with the order.
+
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
 
 <Tabs>
 <Tab title="macOS or Linux">
@@ -300,6 +314,8 @@ If the request was successful, the server responds with a `200 OK` status code w
 ### Request
 
 The client sends a PUT HTTP request to `/orders/{id}` and specifies a new value in the `status` field to indicate the order is ready for assembly.
+
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
 
 <Tabs>
 <Tab title="macOS or Linux">
@@ -355,6 +371,8 @@ In the example below, the `status` was successfully changed to "Ready for Assemb
 ### Request
 
 The client sends a PUT HTTP request to `/orders/{id}` and specifies a new value in the `status` field to indicate the order is ready for pickup.
+
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
 
 <Tabs>
 <Tab title="macOS or Linux">

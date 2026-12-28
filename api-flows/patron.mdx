@@ -33,6 +33,10 @@ $BASE_URL = "https://82499a2d-71ad-4407-bf97-519e05a3389f.mock.pstmn.io"
 
 Your terminal remembers the name until you close the window. If you open a new window, run the command again.
 
+<Warning>
+  If a command fails with an error that starts with `curl: (3)`, `BASE_URL` isn't saved in this window. Run the `BASE_URL` command again, and then retry.
+</Warning>
+
 Some commands include an `Authorization` line, where an access token goes. The mock server doesn't check it, so `sample-token` works. Don't send a real token.
 
 <Note>
@@ -44,6 +48,8 @@ Some commands include an `Authorization` line, where an access token goes. The m
 ### Request
 
 The client sends an HTTP request to `/dishes` to get a list of available dishes. To view dishes in a particular category, include `filter=category.eq~{CategoryName}` in the query parameters.
+
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
 
 <Tabs>
 <Tab title="macOS or Linux">
@@ -146,6 +152,8 @@ The client displays these dishes as the patron's menu and uses a dish's `id` in 
 
 The client sends an HTTP request to `/ingredients/{id}` to get the details of a dish's ingredients. To view the in-stock quantity of the ingredient, include the `name` and `in_stock_qty` fields in the query parameters.
 
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
+
 <Tabs>
 <Tab title="macOS or Linux">
 
@@ -180,6 +188,8 @@ If the request was successful, the server responds with a `200 OK` status code w
 ### Request
 
 The client sends an HTTP request to `/dishes/{id}` to get the details of a dish. 
+
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
 
 <Tabs>
 <Tab title="macOS or Linux">
@@ -234,6 +244,8 @@ If the request was successful, the server responds with a `200 OK` status code w
 ### Request
 
 The client sends a POST HTTP request to `/orders` to place an order. The request body must include values in the `name` and `dish_ids` fields.
+
+This command needs the `BASE_URL` that you saved in [Before you begin](#before-you-begin).
 
 <Tabs>
 <Tab title="macOS or Linux">
