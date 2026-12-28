@@ -21,16 +21,16 @@ tags:
   - docs-as-code
 
 links:
-  live: https://oracle-a09ec76d.mintlify.app
+  live: https://tableside-api.richardrabil.com
   repo: https://github.com/rrabil/tableside-api
 
 generator: mintlify
 origin: repo
 status: draft
-updated: 2026-12-24
+updated: 2026-12-28
 ai_disclosure: The author wrote most of the content. AI assisted with some of the drafts and with reviewing content.
 
-llms_txt_url: https://oracle-a09ec76d.mintlify.app/llms.txt
+llms_txt_url: https://tableside-api.richardrabil.com/llms.txt
 # Mintlify makes the Markdown pages. The homepage is the one exception to
 # the pattern: its Markdown page is /index.md.
 twin_url_pattern: "{page}.md"

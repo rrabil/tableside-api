@@ -16,7 +16,7 @@ Tableside API: sample documentation for a collection of endpoints that developer
 - This is a documentation site built on [Mintlify](https://mintlify.com)
 - Pages are MDX files with YAML frontmatter
 - Configuration lives in `docs.json`
-- The live site is https://oracle-a09ec76d.mintlify.app. Mintlify publishes each push to `main`. It also makes `llms.txt` and a Markdown version of each page, for example `/quickstart.md`.
+- The live site is https://tableside-api.richardrabil.com. Mintlify publishes each push to `main`. It also makes `llms.txt` and a Markdown version of each page, for example `/quickstart.md`.
 - Use the Mintlify MCP server, `https://mcp.mintlify.com`, to edit content and settings via MCP
 - Use the Mintlify docs MCP server, `https://www.mintlify.com/docs/mcp`, to query information about using Mintlify via MCP
 
