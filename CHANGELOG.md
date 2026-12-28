@@ -2,6 +2,22 @@
 
 All notable changes to this project are in this file. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-28
+
+### Added
+
+- Add Tableside API OpenAPI spec v10 ([#4](https://github.com/rrabil/tableside-api/pull/4))
+- Add a Vale rulebook for the docs pages ([#9](https://github.com/rrabil/tableside-api/pull/9))
+- Add endpoint pages and prepare the spec for a mock server ([#5](https://github.com/rrabil/tableside-api/pull/5))
+
+### Changed
+
+- Write a quickstart that places a first order ([#12](https://github.com/rrabil/tableside-api/pull/12))
+- Use the custom web address for the docs site ([#11](https://github.com/rrabil/tableside-api/pull/11))
+- Turn on "Try it" with a mock server ([#6](https://github.com/rrabil/tableside-api/pull/6))
+- Tell readers that Try it returns sample data ([#7](https://github.com/rrabil/tableside-api/pull/7))
+- Replace the starter branding with a Tableside look ([#8](https://github.com/rrabil/tableside-api/pull/8))
+
 ## 2026-12-24
 
 ### Changed
