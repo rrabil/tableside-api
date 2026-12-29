@@ -68,5 +68,6 @@
     "socials": {
       "github": "https://github.com/rrabil"
     }
-  }
+  },
+  "description": "Interactive API docs for a fictional collection of endpoints for building restaurant apps."
 }
